@@ -263,6 +263,7 @@ export function VenueMap({ zones, destinationPreset }: VenueMapProps) {
                <button 
                  onClick={handleCalculatePath}
                  disabled={isCalculating}
+                 aria-label={isCalculating ? "Calculating optimized path" : "Calculate Optimized Path"}
                  className="w-full py-4 bg-accent-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-600 transition-all uppercase text-[10px] tracking-[0.2em] shadow-lg shadow-accent-blue/20 disabled:opacity-70 disabled:cursor-wait"
                >
                  {isCalculating ? (

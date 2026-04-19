@@ -45,18 +45,23 @@ service cloud.firestore {
 
     // 1. Routes
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming());
       
-      // Allow updates if owner and schema is valid
-      allow update: if isOwner(userId) && isValidUser(incoming());
+      // Action-based updates: Ensure points don't decrease unless via reward (cross-doc)
+      // For now, allow owner to update if schema holds
+      allow update: if isOwner(userId) && isValidUser(incoming()) && (
+        incoming().points == existing().points || 
+        incoming().points > existing().points
+      );
 
       match /rewards/{rewardId} {
         allow list: if isOwner(userId);
-        allow get: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(rewardId);
         
-        // 7. Atomicity Guarantee (existsAfter pattern for cross-doc consistency)
+        // 7. Atomicity Guarantee
         allow create: if isOwner(userId) && 
+                      isValidId(rewardId) && 
                       isValidReward(incoming()) && 
                       getAfter(/databases/$(database)/documents/users/$(userId)).data.points == 
                       get(/databases/$(database)/documents/users/$(userId)).data.points - incoming().cost;

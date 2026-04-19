@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { User, Coins, MapPin, Utensils, Bath, LogOut, MessageSquareCode, Bell, Zap } from 'lucide-react';
+import { User, Coins, MapPin, Utensils, Bath, LogOut, MessageSquareCode, Bell, Zap, Sparkles } from 'lucide-react';
 import { predictCrowdIssues, VenueState } from '../engine/smartAI';
+import { getAIMatchAdvice } from '../services/GeminiService';
 
 interface HomeScreenProps {
   name: string;
@@ -16,6 +17,21 @@ interface HomeScreenProps {
 
 export function HomeScreen({ name, points, matchTime, zones, onNavigate, latestAlerts, userPhoto, onLogout }: HomeScreenProps) {
   const [aiMessage, setAiMessage] = useState({ state: 'normal', text: 'Analyzing venue conditions...' });
+  const [guruAdvice, setGuruAdvice] = useState('Consulting the AI Match Guru...');
+
+  useEffect(() => {
+    // Gemini Advisor logic
+    const fetchAdvice = async () => {
+      const matchInfo = `IPL: MI vs CSK at minute ${matchTime.minute}`;
+      const status = aiMessage.text;
+      const advice = await getAIMatchAdvice(matchInfo, status);
+      setGuruAdvice(advice);
+    };
+    
+    // Throttle advice to avoid excessive API calls
+    const timer = setTimeout(fetchAdvice, 3000);
+    return () => clearTimeout(timer);
+  }, [matchTime.minute]);
 
   useEffect(() => {
     if (!zones) return;
@@ -79,6 +95,7 @@ export function HomeScreen({ name, points, matchTime, zones, onNavigate, latestA
              <span className="text-[9px] text-text-secondary font-mono tracking-tighter">SEC B • R12 • S4</span>
              <button 
                onClick={onLogout}
+               aria-label="Logout"
                className="absolute top-2 right-2 text-text-secondary opacity-0 group-hover:opacity-100 transition-opacity hover:text-accent-red"
              >
                <LogOut size={12} />
@@ -121,6 +138,7 @@ export function HomeScreen({ name, points, matchTime, zones, onNavigate, latestA
             <button
               key={action.id}
               onClick={() => onNavigate(action.id)}
+              aria-label={`Navigate to ${action.label}`}
               className="bg-bg-card p-3 rounded-xl border border-border-dim flex flex-col items-center gap-2 hover:bg-bg-card-hover active:scale-95 transition-all text-center"
             >
               <div className={`${action.color} opacity-80`}><action.icon size={18} /></div>
@@ -130,6 +148,23 @@ export function HomeScreen({ name, points, matchTime, zones, onNavigate, latestA
         </div>
 
         {/* Activity Feed */}
+        <div className="bg-bg-card rounded-xl border border-border-dim flex-1 flex flex-col min-h-0">
+          <div className="panel-header py-2 px-3 flex items-center justify-between">
+             <span className="flex items-center gap-2">
+                <Sparkles size={12} className="text-accent-amber" /> 
+                <span className="uppercase tracking-widest font-black text-[10px]">AI Match Guru</span>
+             </span>
+          </div>
+          <div className="p-4 flex items-center gap-3">
+             <div className="w-8 h-8 rounded-full bg-accent-amber/10 flex items-center justify-center shrink-0 border border-accent-amber/20">
+                <Sparkles size={16} className="text-accent-amber" />
+             </div>
+             <p className="text-[11px] font-medium leading-tight italic text-accent-amber/90 tracking-tight line-clamp-2">
+               "{guruAdvice}"
+             </p>
+          </div>
+        </div>
+
         <div className="bg-bg-card rounded-xl border border-border-dim flex-1 flex flex-col min-h-0">
           <div className="panel-header py-2 px-3">
              <span className="flex items-center gap-2">

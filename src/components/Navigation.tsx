@@ -28,6 +28,7 @@ export function Navigation({ activeScreen, setActiveScreen, gameBadge, staffBadg
           <button
             key={tab.id}
             onClick={() => setActiveScreen(tab.id)}
+            aria-label={`Switch to ${tab.label} screen`}
             className={`flex flex-col items-center justify-center relative flex-1 h-full gap-1 transition-all ${
               isActive ? 'nav-tab-active' : 'text-text-secondary border-t-2 border-transparent'
             }`}

@@ -6,6 +6,8 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { SimulationEngine } from './simulation.ts';
 
+import validator from 'validator';
+
 async function startServer() {
   const app = express();
   const httpServer = createServer(app);
