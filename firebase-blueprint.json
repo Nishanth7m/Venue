@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user points, name, and onboarding status.",
+      "type": "object",
+      "properties": {
+        "points": {
+          "type": "integer",
+          "description": "Total earned venue credits."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's chosen nickname."
+        },
+        "onboardedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of initial onboarding."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Associated account email."
+        }
+      },
+      "required": ["points", "displayName", "onboardedAt"]
+    },
+    "Reward": {
+      "title": "Redeemed Reward",
+      "description": "Stores history of reward redemptions.",
+      "type": "object",
+      "properties": {
+        "rewardId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Title of the reward."
+        },
+        "cost": {
+          "type": "integer"
+        },
+        "redemptionCode": {
+          "type": "string",
+          "description": "Unique logic code for staff verification."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["rewardId", "name", "cost", "redemptionCode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Primary user profiles."
+    },
+    "/users/{userId}/rewards/{rewardId}": {
+      "schema": "Reward",
+      "description": "History of rewards redeemed by this specific user."
+    }
+  }
+}

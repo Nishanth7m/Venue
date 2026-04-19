@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Validation helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['points', 'displayName', 'onboardedAt']) &&
+             data.keys().size() >= 3 &&
+             data.points is int &&
+             data.points >= 0 &&
+             data.displayName is string &&
+             data.onboardedAt is timestamp;
+    }
+
+    function isValidReward(data) {
+      return data.keys().hasAll(['rewardId', 'name', 'cost', 'redemptionCode', 'createdAt']) &&
+             data.keys().size() == 5 &&
+             data.rewardId is string &&
+             data.name is string &&
+             data.cost is int &&
+             data.redemptionCode is string &&
+             data.createdAt == request.time;
+    }
+
+    // 1. Routes
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      
+      // Allow updates if owner and schema is valid
+      allow update: if isOwner(userId) && isValidUser(incoming());
+
+      match /rewards/{rewardId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        
+        // 7. Atomicity Guarantee (existsAfter pattern for cross-doc consistency)
+        allow create: if isOwner(userId) && 
+                      isValidReward(incoming()) && 
+                      getAfter(/databases/$(database)/documents/users/$(userId)).data.points == 
+                      get(/databases/$(database)/documents/users/$(userId)).data.points - incoming().cost;
+      }
+    }
+  }
+}
