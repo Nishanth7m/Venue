@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Info, Navigation as NavIcon, Zap, Map as MapIcon, Bath, Utensils, DoorOpen, RefreshCcw } from 'lucide-react';
 import { getSmartRoute } from '../engine/smartAI';
+import { ZONE_COORDS } from '../constants';
 
 interface VenueMapProps {
   zones: any;
@@ -24,34 +25,21 @@ export function VenueMap({ zones, destinationPreset }: VenueMapProps) {
   }, [destinationPreset]);
 
   // Color mapping based on capacity
-  const getZoneColor = (capacity: number) => {
+  const getZoneColor = useCallback((capacity: number) => {
     if (capacity > 75) return '#EF4444'; // Red
     if (capacity > 50) return '#F59E0B'; // Amber
     return '#22C55E'; // Green
-  };
+  }, []);
 
-  const getZoneStroke = (capacity: number) => {
+  const getZoneStroke = useCallback((capacity: number) => {
     if (capacity > 75) return 'rgba(239, 68, 68, 0.5)';
     return 'none';
-  };
+  }, []);
 
   const zonesData = zones || {};
 
   // Zone coordinate lookup for path drawing
-  const zoneCoords: Record<string, string> = {
-    gateNorth: "200 50",
-    gateSouth: "200 450",
-    gateEast: "350 250",
-    gateWest: "50 250",
-    foodF1: "150 100",
-    foodF2: "250 100",
-    foodF3: "150 400",
-    foodF4: "250 400",
-    restR1: "80 250",
-    restR2: "320 250",
-    sectionA: "200 130",
-    sectionB: "310 250",
-  };
+  const zoneCoords = ZONE_COORDS;
 
   const routingTip = useMemo(() => {
     if (!selectedZone) return '';

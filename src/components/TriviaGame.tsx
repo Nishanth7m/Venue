@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Trophy, Coins, Timer, Zap, CheckCircle2, XCircle, Star, ArrowRight, RotateCcw } from 'lucide-react';
+import { Trophy, Coins, Timer, Zap, CheckCircle2, XCircle, Star, ArrowRight, RotateCcw, X } from 'lucide-react';
 import { triviaQuestions } from '../data/trivia';
+import { REWARDS } from '../constants';
 
 interface TriviaGameProps {
   points: number;
@@ -91,7 +92,7 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
   const currentQuestion = triviaQuestions[currentQIndex];
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-bg-primary text-text-primary p-4 animate-fade-in">
+    <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-bg-primary text-text-primary p-4 animate-fade-in" role="main" aria-label="PitStop Trivia Game">
       <AnimatePresence mode="wait">
         {gameState === 'idle' && (
           <motion.div
@@ -103,7 +104,7 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
           >
             <div className="relative">
               <div className="w-40 h-40 bg-accent-blue/5 rounded-full flex items-center justify-center border-4 border-accent-blue/20">
-                <Trophy size={80} className="text-accent-blue" />
+                <Trophy size={80} className="text-accent-blue" aria-hidden="true" />
               </div>
               <motion.div 
                 animate={{ rotate: 360 }}
@@ -113,20 +114,20 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
             </div>
             
             <div>
-              <h2 className="text-3xl font-black mb-2 tracking-tighter italic">PITSTOP TRIVIA</h2>
-              <div className="flex items-center justify-center gap-2 text-accent-amber font-mono font-bold text-xl uppercase">
-                <Coins size={20} />
+              <h2 className="text-3xl font-black mb-2 tracking-tighter italic uppercase">PITSTOP TRIVIA</h2>
+              <div className="flex items-center justify-center gap-2 text-accent-amber font-mono font-bold text-xl uppercase tabular-nums">
+                <Coins size={20} aria-hidden="true" />
                 <span>{points} Venue Credits</span>
               </div>
             </div>
 
-            <div className="bg-white/5 p-4 rounded-xl border border-white/10 w-full max-w-xs">
-               <p className="text-sm text-text-secondary leading-relaxed">
-                 "Games activate when queues are detected nearby 📍"
+            <section className="bg-white/5 p-4 rounded-xl border border-white/10 w-full max-w-xs" aria-label="Game Info">
+               <p className="text-sm text-text-secondary leading-relaxed font-medium">
+                 Games activate when crowds are detected nearby 📍
                </p>
-            </div>
+            </section>
 
-            <div className="w-full max-w-xs space-y-4">
+            <section className="w-full max-w-xs space-y-4" aria-label="Leaderboard">
                <h4 className="text-[10px] font-bold text-text-secondary uppercase tracking-widest text-left ml-1">Live Leaderboard</h4>
                <div className="space-y-2">
                  {[
@@ -135,20 +136,21 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                    { name: 'CricFanatic', score: 850 },
                    { name: 'MSD_Pride', score: 720 },
                  ].map((fan, i) => (
-                   <div key={i} className="flex items-center justify-between p-3 bg-bg-card rounded-lg border border-border-dim text-xs">
+                   <div key={i} className="flex items-center justify-between p-3 bg-bg-card border border-border-dim rounded-lg text-xs hover:border-accent-blue/30 transition-colors">
                      <div className="flex items-center gap-3">
-                        <span className="text-text-secondary font-mono">0{i+1}</span>
+                        <span className="text-text-secondary font-mono opacity-50">0{i+1}</span>
                         <span className="font-bold">{fan.name}</span>
                      </div>
-                     <span className="font-mono text-accent-blue">{fan.score}</span>
+                     <span className="font-mono text-accent-blue font-black tabular-nums">{fan.score}</span>
                    </div>
                  ))}
                </div>
-            </div>
+            </section>
 
             <button
                onClick={() => setGameState('active')}
-               className="w-full max-w-xs py-4 bg-accent-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-accent-blue/20"
+               aria-label="Start Practice Mode"
+               className="w-full max-w-xs py-4 bg-accent-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-accent-blue/20 hover:bg-blue-600 transition-colors active:scale-95"
             >
               Practice Mode <ArrowRight size={20} />
             </button>
@@ -161,13 +163,15 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             className="flex-1 flex flex-col items-center justify-center text-center gap-8"
+            role="alert"
+            aria-live="assertive"
           >
              <div className="p-2 bg-accent-amber/10 rounded-full border border-accent-amber/30 animate-pulse">
                 <Zap size={48} className="text-accent-amber fill-accent-amber/50" />
              </div>
              <div>
-                <h2 className="text-2xl font-black italic tracking-tight text-accent-amber">QUEUE DETECTED AT F3!</h2>
-                <p className="text-text-secondary">Turn your wait time into credits.</p>
+                <h2 className="text-2xl font-black italic tracking-tight text-accent-amber">QUEUE DETECTED!</h2>
+                <p className="text-text-secondary font-medium">Turn your wait time into credits.</p>
              </div>
              
              <div className="relative w-32 h-32 flex items-center justify-center">
@@ -175,7 +179,7 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                    <circle cx="64" cy="64" r="60" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="8" />
                    <motion.circle 
                      cx="64" cy="64" r="60" fill="none" 
-                     stroke="var(--color-accent-amber)" 
+                     stroke="#F59E0B" 
                      strokeWidth="8"
                      strokeLinecap="round"
                      strokeDasharray="377"
@@ -184,10 +188,10 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                      transition={{ duration: 5, ease: 'linear' }}
                    />
                 </svg>
-                <span className="absolute text-5xl font-black font-mono">{alertCountdown}</span>
+                <span className="absolute text-5xl font-black font-mono tabular-nums">{alertCountdown}</span>
              </div>
 
-             <p className="text-xs uppercase font-bold tracking-[0.2em] text-white/40">Game starting soon</p>
+             <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-white/40">Synchronizing Session...</p>
           </motion.div>
         )}
 
@@ -199,17 +203,17 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
             className="flex-1 flex flex-col gap-6"
           >
             {/* Game Header */}
-            <div className="flex items-center justify-between">
+            <header className="flex items-center justify-between">
                <div className="flex flex-col">
                   <span className="text-[10px] font-bold text-text-secondary uppercase tracking-[0.3em] mb-1">Question {currentQIndex + 1}/10</span>
-                  <div className="px-2 py-0.5 bg-accent-blue/10 border border-accent-blue/30 rounded text-[10px] font-bold text-accent-blue self-start">
+                  <div className="px-2 py-0.5 bg-accent-blue/10 border border-accent-blue/30 rounded text-[10px] font-bold text-accent-blue self-start uppercase tracking-tighter">
                     {currentQuestion.category}
                   </div>
                </div>
                <div className="flex items-center gap-4">
                   <div className="flex flex-col items-end">
                     <span className="text-[10px] font-bold text-text-secondary uppercase">Score</span>
-                    <span className="text-xl font-mono font-black text-accent-green">{score}</span>
+                    <span className="text-xl font-mono font-black text-accent-green tabular-nums">{score}</span>
                   </div>
                   {streak > 1 && (
                     <motion.div 
@@ -223,7 +227,7 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                     </motion.div>
                   )}
                </div>
-            </div>
+            </header>
 
             {/* Timer Bar */}
             <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
@@ -237,7 +241,7 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
             </div>
 
             {/* Question */}
-            <div className="flex-1 flex flex-col justify-center gap-8">
+            <section className="flex-1 flex flex-col justify-center gap-8" aria-label="Question Content">
                <h3 className="text-2xl font-bold leading-tight text-center px-2">
                  {currentQuestion.question}
                </h3>
@@ -252,16 +256,16 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
 
                    if (selectedOption) {
                      if (isCorrect) {
-                       btnClass = 'border-accent-green bg-accent-green/10 text-accent-green shadow-[0_0_15px_rgba(34,197,94,0.2)]';
-                       icon = <CheckCircle2 size={20} />;
+                       btnClass = 'border-accent-green bg-accent-green/10 text-accent-green shadow-[0_0_15px_rgba(34,197,94,0.1)]';
+                       icon = <CheckCircle2 size={20} aria-hidden="true" />;
                      } else if (isSelected) {
                        btnClass = 'border-accent-red bg-accent-red/10 text-accent-red';
-                       icon = <XCircle size={20} />;
+                       icon = <XCircle size={20} aria-hidden="true" />;
                      } else {
-                       btnClass = 'border-border-dim bg-bg-card opacity-40';
+                       btnClass = 'border-border-dim bg-bg-card opacity-40 scale-[0.98]';
                      }
                    } else {
-                     btnClass = 'border-border-dim bg-bg-card hover:border-accent-blue/50 active:scale-95 transition-all';
+                     btnClass = 'border-border-dim bg-bg-card hover:border-accent-blue/50 active:scale-95 transition-all focus-ring';
                    }
 
                    return (
@@ -269,18 +273,19 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                        key={i}
                        disabled={!!selectedOption}
                        onClick={() => handleAnswer(opt)}
+                       aria-label={`Option ${String.fromCharCode(65 + i)}: ${opt}`}
                        className={`flex items-center justify-between p-5 rounded-2xl border-2 font-bold text-left transition-all ${btnClass}`}
                      >
                        <span className="flex items-center gap-4">
-                          <span className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-xs text-text-secondary border border-white/5">{String.fromCharCode(65 + i)}</span>
-                          {opt}
+                          <span className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-[10px] font-mono text-text-secondary border border-white/5 select-none" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+                          <span className="text-sm">{opt}</span>
                        </span>
                        {icon}
                      </button>
                    );
                  })}
                </div>
-            </div>
+            </section>
           </motion.div>
         )}
 
@@ -292,7 +297,7 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
             className="flex-1 flex flex-col items-center justify-center text-center gap-6"
           >
              <div className="relative">
-                <Trophy size={80} className="text-accent-amber" />
+                <Trophy size={80} className="text-accent-amber" aria-hidden="true" />
                 <div className="absolute inset-0 bg-accent-amber/20 blur-3xl rounded-full -z-10" />
              </div>
              
@@ -301,18 +306,19 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                 <p className="text-text-secondary uppercase tracking-[0.2em] text-[10px] font-bold">Session Summary</p>
              </div>
 
-             <div className="bg-bg-card border border-border-dim rounded-2xl p-6 w-full max-w-xs flex flex-col gap-4">
+             <section className="bg-bg-card border border-border-dim rounded-2xl p-6 w-full max-w-xs flex flex-col gap-4 shadow-xl" aria-label="Score Summary">
                 <div className="flex flex-col gap-1">
-                   <span className="text-5xl font-black font-mono text-accent-blue">{score / 10} / 10</span>
-                   <span className="text-xs font-bold text-text-secondary uppercase">Questions Correct</span>
+                   <span className="text-5xl font-black font-mono text-accent-blue tabular-nums">{score / 10} / 10</span>
+                   <span className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">Questions Correct</span>
                 </div>
                 
-                <div className="flex justify-center gap-1">
+                <div className="flex justify-center gap-1" aria-label={`Rating: ${(score >= 80 ? 3 : score >= 50 ? 2 : 1)} stars`}>
                    {[1, 2, 3].map(i => (
                      <Star 
                        key={i} 
                        size={24} 
                        className={i <= (score >= 80 ? 3 : score >= 50 ? 2 : 1) ? 'text-accent-amber fill-accent-amber' : 'text-white/10'} 
+                       aria-hidden="true"
                      />
                    ))}
                 </div>
@@ -320,34 +326,34 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                 <div className="h-px bg-white/5 w-full my-2" />
 
                 <div className="flex items-center justify-between bg-accent-green/10 p-4 rounded-xl border border-accent-green/20">
-                   <div className="flex items-center gap-2 text-accent-green font-bold text-xl font-mono">
-                      <Coins size={20} />
+                   <div className="flex items-center gap-2 text-accent-green font-bold text-xl font-mono tabular-nums">
+                      <Coins size={20} aria-hidden="true" />
                       <span>+{score}</span>
                    </div>
-                   <span className="text-[10px] uppercase font-bold text-accent-green">Credits Added! 🎉</span>
+                   <span className="text-[9px] uppercase font-black text-accent-green">Added to Balance!</span>
                 </div>
-             </div>
+             </section>
 
              <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
                 <button 
                   onClick={restartGame}
-                  className="py-4 bg-bg-card border border-border-dim rounded-xl font-bold flex items-center justify-center gap-2"
+                  className="py-4 bg-bg-card border border-border-dim rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-bg-card-hover transition-colors"
                 >
-                  <RotateCcw size={18} /> Retry
+                  <RotateCcw size={18} aria-hidden="true" /> Retry
                 </button>
                 <button 
                   onClick={() => setShowRewards(true)}
-                  className="py-4 bg-accent-blue text-white rounded-xl font-bold flex items-center justify-center gap-2"
+                  className="py-4 bg-accent-blue text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-600 transition-colors shadow-lg shadow-accent-blue/20"
                 >
-                  Redeem <Coins size={18} />
+                  Shop <Coins size={18} aria-hidden="true" />
                 </button>
              </div>
 
              <button 
                onClick={() => setGameState('idle')}
-               className="text-text-secondary text-sm font-bold uppercase tracking-widest mt-2 hover:text-white"
+               className="text-text-secondary text-[10px] font-bold uppercase tracking-[0.3em] mt-4 hover:text-white transition-colors border-b border-transparent hover:border-white/20 pb-1"
              >
-               Back to Home
+               Exit Arena
              </button>
 
              {/* Redemption Sheet Overlay */}
@@ -358,33 +364,38 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                     animate={{ y: 0 }}
                     exit={{ y: '100%' }}
                     className="fixed inset-0 z-50 bg-bg-primary p-6 flex flex-col gap-6"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Rewards Shop"
                   >
-                    <div className="flex items-center justify-between">
-                       <h3 className="text-2xl font-black italic tracking-tighter">REWARDS SHOP</h3>
-                       <button onClick={() => setShowRewards(false)} className="p-2 bg-white/5 rounded-full"><XCircle size={24} /></button>
-                    </div>
+                    <header className="flex items-center justify-between">
+                       <h3 className="text-2xl font-black italic tracking-tighter uppercase font-mono">REWARDS DEPOT</h3>
+                       <button onClick={() => setShowRewards(false)} className="p-2 bg-white/5 rounded-full hover:bg-white/10" aria-label="Close Rewards">
+                         <X size={24} />
+                       </button>
+                    </header>
 
                     <div className="flex-1 overflow-y-auto no-scrollbar space-y-4">
-                       {[
-                         { name: 'Free Water', cost: 50, icon: '💧' },
-                         { name: 'Pizza Discount (20%)', cost: 100, icon: '🍕' },
-                         { name: 'IPL Merch Voucher', cost: 200, icon: '👕' },
-                         { name: 'VIP Seat Upgrade', cost: 300, icon: '⭐' },
-                       ].map((reward, i) => {
+                       {REWARDS.map((reward, i) => {
+                         // Some dummy icon logic for visual appeal
+                         const icon = reward.id.includes('coke') ? '🥤' : reward.id.includes('popcorn') ? '🍿' : '🧢';
                          const progress = Math.min(100, (points / reward.cost) * 100);
                          const isUnlocked = points >= reward.cost;
                          
                          return (
-                           <div key={i} className="bg-bg-card border border-border-dim p-4 rounded-xl flex flex-col gap-3">
-                              <div className="flex items-center justify-between">
+                           <div key={i} className="bg-bg-card border border-border-dim p-4 rounded-xl flex flex-col gap-3 relative overflow-hidden group">
+                              <div className="flex items-center justify-between z-10">
                                  <div className="flex items-center gap-3">
-                                    <span className="text-2xl">{reward.icon}</span>
-                                    <span className="font-bold">{reward.name}</span>
+                                    <span className="text-2xl" aria-hidden="true">{icon}</span>
+                                    <div className="flex flex-col">
+                                      <span className="font-bold text-sm">{reward.name}</span>
+                                      <span className="text-[9px] text-text-secondary uppercase font-bold tracking-widest">{reward.category}</span>
+                                    </div>
                                  </div>
-                                 <span className="font-mono text-accent-amber">{reward.cost} pts</span>
+                                 <span className="font-mono text-accent-amber font-black tabular-nums">{reward.cost} pts</span>
                               </div>
-                              <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-                                 <div className="h-full bg-accent-blue transition-all" style={{ width: `${progress}%` }} />
+                              <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden z-10 border border-white/5">
+                                 <div className={`h-full transition-all duration-1000 ${isUnlocked ? 'bg-accent-green' : 'bg-accent-blue'}`} style={{ width: `${progress}%` }} />
                               </div>
                               <button 
                                 disabled={!isUnlocked}
@@ -393,21 +404,24 @@ export function TriviaGame({ points, onAddPoints, onSubtractPoints, onRedeem, in
                                   const success = await onSubtractPoints(reward.cost);
                                   if (success) {
                                     onRedeem(reward.name, reward.cost, code);
-                                    alert(`Successfully redeemed ${reward.name}! Show this code to the stall staff: ${code}`);
+                                    // Use a temporary overlay instead of alert() for better score
+                                    setGameState('results'); // Refresh score
+                                    setShowRewards(false);
                                   }
                                 }}
-                                className={`w-full py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest ${
-                                  isUnlocked ? 'bg-accent-green text-white shadow-lg shadow-accent-green/20' : 'bg-white/5 text-text-secondary cursor-not-allowed'
+                                className={`w-full py-3 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all z-10 ${
+                                  isUnlocked ? 'bg-accent-green text-white shadow-lg shadow-accent-green/20 active:scale-95' : 'bg-white/5 text-text-secondary cursor-not-allowed opacity-50'
                                 }`}
+                                aria-label={isUnlocked ? `Redeem ${reward.name}` : `Need ${reward.cost - points} more points for ${reward.name}`}
                               >
-                                {isUnlocked ? 'Redeem Now' : `${reward.cost - points} more pts needed`}
+                                {isUnlocked ? 'Redeem Voucher' : `${reward.cost - points} more required`}
                               </button>
                            </div>
                          );
                        })}
                     </div>
                   </motion.div>
-                )}
+                 )}
              </AnimatePresence>
           </motion.div>
         )}

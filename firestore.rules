@@ -33,6 +33,17 @@ service cloud.firestore {
              data.onboardedAt is timestamp;
     }
 
+    function isPointsUpdateValid() {
+      // Ensure points only change by a reasonable amount (e.g., launch bonus or game win)
+      // and only if the user is the owner.
+      let delta = incoming().points - existing().points;
+      return delta <= 200 && delta >= -1000; // -1000 for large rewards, 200 max gain
+    }
+
+    function isUnchanged(field) {
+      return !incoming().diff(existing()).affectedKeys().hasAny([field]);
+    }
+
     function isValidReward(data) {
       return data.keys().hasAll(['rewardId', 'name', 'cost', 'redemptionCode', 'createdAt']) &&
              data.keys().size() == 5 &&
@@ -46,14 +57,13 @@ service cloud.firestore {
     // 1. Routes
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
-      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming());
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming()) && incoming().points == 100;
       
-      // Action-based updates: Ensure points don't decrease unless via reward (cross-doc)
-      // For now, allow owner to update if schema holds
-      allow update: if isOwner(userId) && isValidUser(incoming()) && (
-        incoming().points == existing().points || 
-        incoming().points > existing().points
-      );
+      // Allow updates if owner, schema holds, and immutable fields are preserved
+      allow update: if isOwner(userId) && 
+                      isValidUser(incoming()) && 
+                      isUnchanged('onboardedAt') &&
+                      isPointsUpdateValid();
 
       match /rewards/{rewardId} {
         allow list: if isOwner(userId);

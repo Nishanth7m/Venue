@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { predictCrowdIssues, VenueState } from './smartAI';
+import { predictCrowdIssues, VenueState, getSmartRoute, generateAlert } from './smartAI';
 
 describe('smartAI Prediction Engine', () => {
   const mockZones = {
@@ -44,5 +44,31 @@ describe('smartAI Prediction Engine', () => {
     };
     const predictions = predictCrowdIssues(clearState);
     expect(predictions[0].issue).toBe('All zones operating within normal parameters.');
+  });
+
+  describe('Routing logic', () => {
+    it('suggests alternate route when target is crowded', () => {
+      const capacities = { 'Gate North': 90 };
+      const route = getSmartRoute('Section A', 'Gate North', capacities);
+      expect(route).toContain('Avoid Gate North');
+    });
+
+    it('returns friendly route when clear', () => {
+      const capacities = { 'Gate North': 20 };
+      const route = getSmartRoute('Section A', 'Gate North', capacities);
+      expect(route).not.toContain('Avoid');
+    });
+  });
+
+  describe('Alert generation', () => {
+    it('returns halftime alert', () => {
+      const alert = generateAlert('F3', 80, 50);
+      expect(alert).toContain('Halftime rush');
+    });
+
+    it('returns surge alert post-match', () => {
+      const alert = generateAlert('Gate E', 85, 95);
+      expect(alert).toContain('Post-match exit surge');
+    });
   });
 });
